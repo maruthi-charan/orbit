@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Orbit · Maruthi AI</title><link rel="stylesheet" href="ui.css"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10101d"><link rel="stylesheet" href="suite.css"></head>
+<body>
+<aside id="rail">
+<div class="brand"><span class="mark"></span>Orbit <small>MARUTHI AI</small></div>
+<button class="new" id="new" data-icon="plus">New chat</button>
+<nav><button data-icon="chat" class="active" id="chats">Chat</button><button data-icon="spark" id="desk">Workspace</button><button data-icon="mic" id="voice">Voice assistant</button><button data-icon="note" id="notes">Notes</button><button data-icon="grid" id="apps">Quick actions</button></nav>
+<label>RECENT CHATS</label><div id="recent"></div>
+<div class="bottom"><button id="setup" data-icon="gear">Settings</button><button id="share" data-icon="share">Share Orbit</button></div>
+</aside><div id="shade"></div>
+<main>
+<header><div><button id="menu" aria-label="Toggle sidebar" data-icon="menu"></button><button id="toolsTop" data-icon="grid">Workspace</button></div><button class="pill" id="connect"><i></i><span id="state">Connect AI</span></button></header>
+<div id="banner" hidden></div><div id="stage">
+<section id="welcome"><canvas width="840" height="490" aria-hidden="true"></canvas><h1>What’s on your mind?</h1><p>Ask a question, make a note or open an app.</p></section>
+<div id="feed" aria-live="polite"></div>
+<div class="dock">
+<form id="composer">
+<div id="chip" hidden></div>
+<textarea rows="2" id="input" maxlength="12000" placeholder="Message Orbit…" aria-label="Message Orbit"></textarea>
+<div class="bar"><div><input type="file" id="file" hidden accept=".pdf,.docx,.xlsx,.txt,.csv,.md,.json,.py,.js,.html,.css,.log"><button type="button" id="attach" data-icon="clip" title="Attach text or code" aria-label="Attach text or code"></button><button type="button" id="mode" data-icon="spark">Auto</button></div><div><button id="mic" type="button" data-icon="mic" aria-label="Voice input"></button><button id="send" data-icon="up" aria-label="Send"></button></div></div></form>
+<div id="ideas"><button data-icon="note" data-fill="Note: ">Take a note</button><button data-icon="brief" data-fill="find jobs ">Find jobs</button><button data-icon="play" data-fill="YouTube: ">Search YouTube</button><button data-icon="music" data-fill="Spotify: ">Find music</button></div>
+<div id="hint" role="status">Quick actions work instantly. Connect AI for full chat.</div></div></div>
+</main>
+<dialog id="modal"><div class="bar"><h2 id="title"></h2><button id="close" data-icon="x" aria-label="Close"></button></div><div id="panel"></div></dialog>
+<script src="ui.js"></script><script src="router.js?v=limits-3"></script><script src="app.js?v=suite1"></script><script src="suite.js"></script><script src="documents.js"></script><script src="create.js"></script><script src="services.js"></script><script src="research.js"></script></body></html>

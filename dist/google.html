@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Orbit · Google tools</title><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="suite.css"></head>
+<body style="overflow:auto;height:auto;display:block"><div id="panel" style="width:min(740px,92%);margin:32px auto"><a href="./">‹ Orbit</a><h1>Google tools</h1>
+<p>Use your own Google Cloud web client. Register this exact authorized JavaScript origin and enable Gmail, Drive, Sheets and YouTube Data APIs as needed.</p><pre id="origin"></pre>
+<a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Google Cloud clients ↗</a>
+<label for="client">Web client ID · never enter a secret</label><input id="client" autocomplete="off" placeholder="…apps.googleusercontent.com"><button id="load" class="accent">Load Google sign-in</button>
+<p>Each action asks for the relevant permission. Account data stays in this page and Google. Orbit does not send it to a language model. Close this tab to end the session.</p>
+<div role="status" id="status" class="notice"></div>
+<div id="tools" hidden>
+<h3>Recent Gmail · read only</h3><button id="inbox">Show last 10 inbox previews</button><button id="clear">Clear previews</button><pre id="mail"></pre>
+<h3>Create a document</h3><label for="title">Title</label><input id="title"><label for="data">Text or tab-separated rows</label><textarea rows="6" id="data"></textarea>
+<button id="drive">Create Drive text file</button><button id="sheet">Create Google Sheet</button>
+<h3>YouTube · private upload</h3><p>Use the title above and the text as the video description. Choose a video you have rights to. Set the audience and review in YouTube Studio before publishing.</p>
+<input type="file" accept="video/*" id="video" aria-label="Video"><button id="upload">Review private upload</button></div>
+<div id="result"></div></div><script src="google.js"></script></body></html>
