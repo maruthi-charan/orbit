@@ -47,7 +47,7 @@ $('desk').onclick=$('toolsTop').onclick=workspace
 function answerTools(a,s){
  let d=el('div','',a);d.className='utilities'
  btn('Speak',()=>speak(s),d);btn('Export',()=>office(s),d)
- btn('Save note',e=>{saveNote(s);e.currentTarget.textContent='Saved'},d)
+ btn('Save note',e=>{e.currentTarget.textContent=saveNote(s)?'Saved':'Save failed'},d)
  btn('Copy',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(s);b.textContent='Copied'}catch{download(s,'Reply.txt')}},d)
  if(/<html|<!doctype html/i.test(s))btn('Preview HTML',()=>builder(s),d)
 }

@@ -29,6 +29,17 @@ Open [localhost:8080](http://localhost:8080) in a modern browser. Press Ctrl+C i
 | Workspace → Documents | Exports text as Word, Excel or PowerPoint. Use Print to save a PDF. |
 | `YouTube: Python tutorial` | Opens a search on YouTube, which receives the query. |
 
+### Telugu commands
+
+| Input | Result |
+| --- | --- |
+| `గమనిక: రేపు ప్రాజెక్ట్ చూడాలి` | Save a note on this browser. |
+| `పదాల సంఖ్య` | Count words in an attachment. |
+| `వెతుకు: ఉద్యోగం` | Find lines containing the given text. |
+| `సారాంశం` | Extract highlights from an attachment. |
+
+Search keeps punctuation. For example, `find: done.` skips a line containing only `done!`.
+
 ## Optional tools
 
 - **AI chat** — Choose **Connect AI** and authorize OpenRouter in your own tab. Auto mode selects from a list of free models. A provider error can trigger a retry with another model before any text arrives. Quotas and availability vary. Reattach files after sign-in.
@@ -55,6 +66,12 @@ npm test
 To rebuild the three JavaScript bundles, run `npm ci --prefix src` and then `npm run build`. PDF.js 5.6.205 and its worker are supplied separately. If you edit a companion, recreate its ZIP with the files at the archive root.
 
 For a static deployment, serve the contents of `dist` over HTTPS and keep the relative paths intact. Serve JavaScript modules with a JavaScript MIME type. Use a dedicated origin for deployments that store credentials.
+
+## Project resources
+
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Automated checks](https://github.com/maruthi-charan/orbit/actions)
+
+Run `python3 check_packages.py` to compare the bundled downloads with their source folders.
 
 ## Contributing
 

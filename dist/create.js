@@ -21,14 +21,34 @@ async function readDoc(f){
  if(!/^(txt|csv|md|json|py|js|html|css|log)$/.test(ext))throw Error('Choose PDF, Word, Excel, text or code.')
  return f.text()
 }
-$('file').onchange=async()=>{
- const f=$('file').files[0];if(!f)return
- clearFile();hint('Extracting text locally…')
- try{const full=await readDoc(f),s=full.slice(0,120000)
- if(!s.trim())throw Error('No readable text found. Scanned PDFs need OCR.')
- attachment={name:f.name,s};modeLabel();$('chip').hidden=false;$('chip').textContent=f.name
- btn('×',clearFile,$('chip')).type='button';hint('Local text · up to 60 pages / first sheet / 120k characters. Try “summarize” or “find: keyword”.');box.focus()
- }catch(e){hint(e.message)}
+async function attachFile(file) {
+  clearFile()
+  const revision = fileRevision
+  readingFile = true
+  hint('Extracting text locally…')
+  try {
+    const text = await readDoc(file)
+    if (revision !== fileRevision) return false
+    const s = text.slice(0, 120000)
+    if (!s.trim()) throw Error('No readable text found. Scanned PDFs need OCR.')
+    attachment = {name: file.name, s}
+    modeLabel()
+    $('chip').hidden = false
+    $('chip').textContent = file.name
+    btn('×',clearFile,$('chip')).type = 'button'
+    hint('Local text · up to 60 pages / first sheet / 120k characters. Try “summarize” or “find: keyword”.')
+    box.focus()
+    return true
+  } catch (error) {
+    if (revision === fileRevision) hint(error.message)
+    return false
+  } finally {
+    if (revision === fileRevision) readingFile = false
+  }
+}
+$('file').onchange = () => {
+  const file = $('file').files[0]
+  if (file) return attachFile(file)
 }
 function office(source='',topic='',kind='Word'){
  const status=pane('Document studio','Edit your content before downloading. AI drafting is optional.')
@@ -54,7 +74,7 @@ function office(source='',topic='',kind='Word'){
  status('Creating file…');const [blob,ext]=await OrbitDocs.make(format.value,title.value,content.value)
  saveBlob(blob,(title.value.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,80)||'Orbit')+'.'+ext);status('File created.')
  },status).className='accent'
- btn('Save as note',()=>{saveNote(title.value+'\n'+content.value);status('Saved locally.')})
+ btn('Save as note',()=>{if(saveNote(title.value+'\n'+content.value))status('Saved locally.');else status('Could not save note.',true)})
 }
 function builder(source='',topic='',kind='website'){
  const status=pane('Web & games','Work on a single HTML file. Preview runs in a restricted frame. Inspect downloaded code before running it elsewhere.')
