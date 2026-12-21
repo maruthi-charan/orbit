@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"Orbit Tab Controls","version":"1.0.0","description":"Switch adjacent Chrome tabs or open selected apps from Orbit.","background":{"service_worker":"tabs.js"},"content_scripts":[{"matches":["https://maruthi-orbit.bravestoat16384.chatgpt.site/*"],"js":["bridge.js"]}]}
