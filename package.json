@@ -1,0 +1,11 @@
+{
+  "name": "maruthi-orbit",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A browser workspace with local commands, document export and optional AI chat.",
+  "scripts": {
+    "test": "node --test test.cjs test-400.cjs test-429.cjs test-local.cjs test-office.cjs test-tabs.cjs",
+    "build": "node src/build.cjs"
+  }
+}
