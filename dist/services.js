@@ -9,7 +9,10 @@ function files(){
  for(const f of results.slice(0,60)){
  let a=el('article',f.webkitRelativePath||f.name,list);el('br','',a)
  btn('Save copy',()=>saveBlob(f,f.name),a)
- action('Attach text',async()=>{const s=await readDoc(f);clearFile();attachment={name:f.name,s:s.slice(0,120000)};$('chip').hidden=false;$('chip').textContent=f.name;btn('×',clearFile,$('chip')).type='button';fill('summarize');hint('Attached locally. Up to 60 PDF pages or the first sheet.')},status,a)
+ action('Attach text',async()=>{
+   if(await attachFile(f))fill('summarize')
+   else status('Attachment was cancelled or could not be read.',true)
+ },status,a)
  btn('Transfer',()=>transfer(f),a)
  }
  }

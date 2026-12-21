@@ -1,10 +1,10 @@
 const local=localStorage,session=sessionStorage,body=document.body,box=$('input'),feed=$('feed'),modal=$('modal'),panel=$('panel'),hint=s=>$('hint').textContent=s
-let chats=JSON.parse(session.orbitChats||'[]'),notes=JSON.parse(local.orbitNotes||'[]'),current=null,attachment=null,mode=session.orbitMode||'Auto',controller,token=session.orbitToken,recognition
+let chats=JSON.parse(session.orbitChats||'[]'),current=null,attachment=null,mode=session.orbitMode||'Auto',controller,token=session.orbitToken,recognition
 const el=(tag,s,parent)=>{let x=document.createElement(tag);x.textContent=s;parent.append(x);return x}
 function btn(s,fn,parent=panel){let b=el('button',s,parent);b.onclick=fn;return b}
 function openPanel(s){modal.classList.remove('wide');body.classList.remove('show');panel.replaceChildren();$('title').textContent=s;modal.showModal()}
 function resetHint(){hint(mode==='Local only'?'Local commands only. Search links open external sites.':token?'Free model · Prompts go to OpenRouter and its providers.':'Quick actions work instantly. Connect AI for full chat.');$('state').textContent=token?'Free AI connected':'Connect AI';$('connect').classList.toggle('on',!!token)}
-function save(){try{session.orbitChats=JSON.stringify(chats);local.orbitNotes=JSON.stringify(notes)}catch{hint('Storage full. Export your chat or remove old notes.')}}
+function save(){try{session.orbitChats=JSON.stringify(chats)}catch{hint('Storage full. Export your chat or remove old notes.')}}
 function render(){
  feed.replaceChildren();body.classList.toggle('conversation',!!current)
  for(let m of current?.messages||[]){let a=el('article',m.content,feed);a.className=m.role
@@ -28,13 +28,42 @@ $('close').onclick=()=>modal.close()
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);hint('App link copied. No messages included.')}catch{hint(location.origin+location.pathname)}body.classList.remove('show')}
 document.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>fill(b.dataset.fill))
 function download(s,name){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-function saveNote(s){notes.unshift(s);save()}
+// The chat belongs to one tab. Only explicit note edits may write shared storage.
+function readNotes() {
+  const notes = JSON.parse(local.orbitNotes || '[]')
+  if (!Array.isArray(notes) || !notes.every(note => typeof note === 'string')) {
+    throw new Error('Invalid notes')
+  }
+  return notes
+}
+function saveNote(text) {
+  try {
+    local.orbitNotes = JSON.stringify([text, ...readNotes()])
+    return true
+  } catch {
+    hint('Could not save the note. Check browser storage.')
+    return false
+  }
+}
+function removeNote(snapshot, index) {
+  const latest = readNotes()
+  if (JSON.stringify(latest) !== JSON.stringify(snapshot)) return false
+  latest.splice(index, 1)
+  local.orbitNotes = JSON.stringify(latest)
+  return true
+}
 $('notes').onclick=function showNotes(){
  openPanel('Notes');el('p','Stored on this browser. Anyone using this profile can read them.',panel)
+ let notes
+ try { notes = readNotes() }
+ catch { el('p','Cannot read notes. Check browser storage before editing.',panel); return }
  let t=el('textarea','',panel);t.placeholder='Write a note…';t.maxLength=12000
- btn('Save note',()=>{if(t.value.trim()){saveNote(t.value.trim());showNotes()}}).className='accent'
+ btn('Save note',()=>{if(t.value.trim()){if(saveNote(t.value.trim()))showNotes();else alert('Note could not be saved. Copy the text before closing.')}}).className='accent'
  if(notes.length)btn('Download all',()=>download(notes.join('\n\n'),'Orbit-notes.txt'))
- notes.forEach((s,i)=>{let a=el('article',s,panel);el('br','',a);btn('Delete',()=>{if(confirm('Delete this note?')){notes.splice(i,1);save();showNotes()}},a)})
+ notes.forEach((s,i)=>{let a=el('article',s,panel);el('br','',a);btn('Delete',()=>{if(confirm('Delete this note?')){try {
+   if (!removeNote(notes,i)) alert('Your notes changed in another tab. Review the refreshed list before deleting.')
+   showNotes()
+ } catch { alert('Could not delete the note. Check browser storage.') }}},a)})
 }
 const apps={youtube:'https://www.youtube.com/',gmail:'https://mail.google.com/',github:'https://github.com/',linkedin:'https://www.linkedin.com/jobs/',spotify:'https://open.spotify.com/',drive:'https://drive.google.com/',canva:'https://www.canva.com/',instagram:'https://www.instagram.com/',whatsapp:'https://web.whatsapp.com/',telegram:'https://web.telegram.org/','youtube studio':'https://studio.youtube.com/'}
 const searches={'linkedin jobs':'https://www.linkedin.com/jobs/search/?location=India&f_TPR=r86400&keywords=',youtube:'https://www.youtube.com/results?search_query=',spotify:'https://open.spotify.com/search/',google:'https://www.google.com/search?q=',github:'https://github.com/search?q='}
@@ -69,7 +98,8 @@ $('mode').onclick=()=>{
    if(mode===s)el('span','✓',b)
  }
 }
-function clearFile(){attachment=null;modeLabel();$('file').value='';$('chip').hidden=true}
+let fileRevision = 0, readingFile = false
+function clearFile(){fileRevision++;readingFile=false;attachment=null;modeLabel();$('file').value='';$('chip').hidden=true}
 $('attach').onclick=()=>$('file').click()
 const base64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 function connect(){
@@ -115,9 +145,12 @@ function localAnswer(raw,f){
  const q=raw.replace(/^hey (?:jarvis|orbit)[, ]+/i,'').trim(),k=q.toLowerCase().replace(/[.!?]+$/,'')
  if(f){
  const lines=f.s.split(/\r?\n/),words=f.s.trim().split(/\s+/)
- if(/^(word count|count words|stats)$/.test(k))return words.length+' words · '+lines.length+' lines · '+f.s.length+' characters'
- if(/^find[: ]+./.test(k)){let term=k.replace(/^find[: ]+/,''),hits=lines.map((l,i)=>l.toLowerCase().includes(term)?(i+1)+'. '+l:null).filter(Boolean);return hits.length+' matching lines\n'+hits.slice(0,15).join('\n').slice(0,3500)}
- if(/^summari[sz]e|^summary/.test(k)){
+ if(/^(word count|count words|stats|పదాల సంఖ్య)$/.test(k))return words.length+' words · '+lines.length+' lines · '+f.s.length+' characters'
+ if (/^(?:find|వెతుకు)(?:[: ]|$)/i.test(q)) {
+   const term = q.replace(/^(?:find|వెతుకు)\s*:?\s*/i,'').trim().toLowerCase()
+   if (!term) return 'Type a search term after find:'
+   const hits=lines.map((l,i)=>l.toLowerCase().includes(term)?(i+1)+'. '+l:null).filter(Boolean);return hits.length+' matching lines\n'+hits.slice(0,15).join('\n').slice(0,3500)}
+ if(/^(summari[sz]e|summary|సారాంశం)$/.test(k)){
  let sentences=f.s.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean),freq=new Map()
  const terms=s=>s.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu)||[]
  for(let w of terms(f.s))freq.set(w,(freq.get(w)||0)+1)
@@ -125,11 +158,12 @@ function localAnswer(raw,f){
  return 'Local highlights · Extracted from your file\n\n'+sorted.map(o=>'• '+o.s.slice(0,480)).join('\n')}
  return null
  }
+ if(k==='నమస్తే')return 'నమస్తే! నేను ఆర్బిట్. మీకు ఎలా సహాయం చేయగలను?'
  if(/^(hi+|hey|hello|hii|namaste|hai|hey jarvis|hey orbit)$/.test(k))return 'Hi! I’m Orbit. What can I help you with today?'
  if(/^(help|what can you do)$/.test(k))return 'Try “open Gmail”, “note: Apply for jobs”, “YouTube: Python basics” or “LinkedIn jobs: data analyst”. Attach text to summarize it, or connect AI for other questions.'
  if(/^(time|date|what time is it|today.s date)$/.test(k))return new Date().toLocaleString('en-IN',{dateStyle:'full',timeStyle:'short'})
- let m=q.match(/^(?:note|take a note|save a note|write in notes|save note)[: ]+([\s\S]+)/i)
- if(m&&m[1].trim()){saveNote(m[1].trim());return 'Saved in Notes on this browser.'}
+ let m=q.match(/^(?:note|take a note|save a note|write in notes|save note|గమనిక)[: ]+([\s\S]+)/i)
+ if(m&&m[1].trim())return saveNote(m[1].trim()) ? 'Saved in Notes on this browser.' : 'Note not saved. Check browser storage.'
  m=k.match(/^(-?\d+(?:\.\d+)?)\s*([+*×/÷-])\s*(-?\d+(?:\.\d+)?)$/)
  if(m){let a=Number(m[1]),b=Number(m[3]),n={'+':a+b,'-':a-b,'*':a*b,'×':a*b,'/':a/b,'÷':a/b}[m[2]];return Number.isFinite(n)?String(+n.toPrecision(13)):'Undefined result.'}
  let name=k.replace(/^open /,'').replace(/ open che[yia]+$/,'')
@@ -158,6 +192,7 @@ async function stream(messages,answer){
 box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!controller)$('composer').requestSubmit()}}
 $('composer').onsubmit=async e=>{
  e.preventDefault();if(controller)return controller.abort()
+ if(readingFile)return hint('Wait for your attachment to finish loading.')
  const q=box.value.trim(),f=attachment;if(!q)return
  if(!f&&window.runCommand&&runCommand(q)){box.value='';modeLabel();return}
  const result=localAnswer(q,f),cloud=result===null
